@@ -147,6 +147,7 @@ input[readonly]{background:var(--sunken);color:var(--ink);font-weight:600;cursor
 .savebar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4}
 .banner{border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px}
 .banner.gold{background:var(--gold-soft);border:1px solid var(--gold)}
+.banner.recover{background:var(--accent-soft);border:1px solid var(--accent)}
 .banner.warn{background:var(--warn-soft);border:1px solid var(--warn)}
 
 /* Comunidad */
@@ -288,13 +289,15 @@ footer.foot{border-top:1px solid var(--line);padding-block:20px 40px;display:fle
   <!-- ============ MI PROGRESO ============ -->
   <section class="view" id="v-progreso" role="tabpanel" aria-labelledby="tab-progreso" hidden>
     <form id="loginForm" class="block" novalidate>
-      <div><h2>Entra a tu panel</h2><p class="muted">Usa tu nickname y el código que recibiste al crear tu plan.</p></div>
+      <div><h2>Entra a tu panel</h2><p class="muted">Usa tu nickname y el código que recibiste en el PDF al crear tu plan.</p></div>
       <div class="row">
         <div class="field"><label for="l-nick">Nickname</label><input type="text" id="l-nick" maxlength="15" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
         <div class="field"><label for="l-code">Código de acceso</label><input type="text" id="l-code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EMP-XXX" style="text-transform:uppercase"></div>
       </div>
       <span class="err" id="login-msg" hidden></span>
       <button class="btn primary" type="submit" id="loginBtn">Entrar</button>
+      <a class="btn link" id="recoverLink" target="_blank" rel="noopener" style="align-self:flex-start">Necesito recuperar mi código de ingreso</a>
+      <div class="banner recover" id="recoverMsg" hidden role="status"><b>Solicitud en camino</b><p>Completa el formulario con el correo que registraste. Te enviaremos tu nickname y tu código de acceso en menos de 24 horas.</p></div>
       <p class="hint">¿Aún no tienes plan? <button type="button" class="btn link" data-go="plan">Créalo en Mi Plan</button></p>
     </form>
     <div id="panel" hidden></div>
@@ -334,6 +337,8 @@ footer.foot{border-top:1px solid var(--line);padding-block:20px 40px;display:fle
 const CONFIG = {
   // Enlace del botón "Quiero inscribirme en el próximo grupo" (formulario, WhatsApp, landing...)
   CTA_URL: "https://forms.gle/fykkZjSJpHJRUu3eA",
+  // Formulario para recuperar el código de ingreso (solo pide el correo)
+  RECOVERY_URL: "https://forms.gle/9uQUCZz2cM44fJ4X8",
   // Base de datos para el lanzamiento público (Supabase). Déjalo vacío para usar el modo de prueba.
   SUPABASE_URL: "https://yeqzawaorosgjkrnkvzk.supabase.co/rest/v1/",       // ej. "https://abcdxyz.supabase.co"
   SUPABASE_ANON_KEY: "sb_publishable_jp9HbzNTSJnJAFtzDA0MKQ_utBu2KV4",  // clave "anon public" de Supabase
@@ -950,7 +955,7 @@ $("#loginForm").addEventListener("submit", async e => {
   const btn = $("#loginBtn"); btn.disabled = true; btn.textContent = "Entrando…";
   try {
     const p = await API.login(nick, code);
-    if (!p){ msg.hidden = false; msg.textContent = "Nickname o código incorrectos. Revisa mayúsculas y guiones, ej. EMP-4K7."; }
+    if (!p){ msg.hidden = false; msg.textContent = "Nickname o código incorrectos. Revisa el código en tu PDF, ej. EMP-4K7."; }
     else { msg.hidden = true; SESSION = { nick:p.nick, code:normCode(code) }; store.set("p90_session", SESSION); setCurrent(p); $("#loginForm").hidden = true; $("#panel").hidden = false; renderPanel(); }
   } catch { msg.hidden = false; msg.textContent = "No pudimos conectar. Inténtalo de nuevo en unos segundos."; }
   btn.disabled = false; btn.textContent = "Entrar";
@@ -1111,6 +1116,8 @@ window.limpiarDemo = limpiarDemo;
    ARRANQUE
    ========================================================= */
 $("#ctaBtn").href = CONFIG.CTA_URL;
+$("#recoverLink").href = CONFIG.RECOVERY_URL;
+$("#recoverLink").addEventListener("click", () => { $("#recoverMsg").hidden = false; });
 bindPlanForm();
 (async () => {
   await initBackend();
