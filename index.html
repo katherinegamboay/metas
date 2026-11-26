@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plan 90 Días</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: una sola columna estrecha (móvil primero), encabezado fijo con pestañas segmentadas; tarjetas solo donde marcan un objeto. */
+:root{
+  --bg:#F4F6F3; --surface:#FFFFFF; --sunken:#EEF1ED; --ink:#17201B; --muted:#5C6861; --line:#DCE2DD;
+  --accent:#1E6B47; --accent-2:#2F8A5D; --accent-soft:#E2EFE7; --on-accent:#FFFFFF;
+  --hl:#FFF5D9; --hl-line:#E8D597; --warn:#A24F12; --warn-soft:#FBEBDD; --danger:#B3261E; --gold:#9A6B00; --gold-soft:#FBF1D6;
+  --font-display:"Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:12px; --r-sm:8px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111613; --surface:#18201C; --sunken:#1E2722; --ink:#E6ECE8; --muted:#9AA69F; --line:#2B3530;
+  --accent:#5DBE8A; --accent-2:#7ACFA0; --accent-soft:#1D3328; --on-accent:#0B160F;
+  --hl:#29251A; --hl-line:#51462A; --warn:#E89B5E; --warn-soft:#33251A; --danger:#F08A80; --gold:#E2BC5A; --gold-soft:#2E2817;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#18201C; --sunken:#1E2722; --ink:#E6ECE8; --muted:#9AA69F; --line:#2B3530;
+  --accent:#5DBE8A; --accent-2:#7ACFA0; --accent-soft:#1D3328; --on-accent:#0B160F;
+  --hl:#29251A; --hl-line:#51462A; --warn:#E89B5E; --warn-soft:#33251A; --danger:#F08A80; --gold:#E2BC5A; --gold-soft:#2E2817;
+  color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* Encabezado */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;padding-block:14px 10px;flex-wrap:wrap}
+.brand h1{font-size:1.3rem}
+.brand h1 span{color:var(--accent)}
+.brand p{font-size:.85rem;color:var(--muted)}
+nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--sunken);padding:4px;border-radius:10px;margin-bottom:12px}
+nav.tabs button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 .9rem var(--font-body);padding:9px 6px;border-radius:7px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+main{padding-block:20px 60px}
+section.view{display:flex;flex-direction:column;gap:16px}
+
+/* Bloques y campos */
+.block{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:14px}
+.block-h{display:flex;align-items:center;gap:10px}
+.step{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 .8rem var(--font-body);background:var(--sunken);color:var(--muted);border:1px solid var(--line)}
+.block.ok .step{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.block-h .eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.lbl{font-weight:600;font-size:.88rem}
+.hint{font-size:.8rem;color:var(--muted)}
+.err{font-size:.8rem;color:var(--danger)}
+.good{font-size:.8rem;color:var(--accent)}
+input[type=text],input[type=email],input[type=number],input[type=date],select{
+  width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[aria-invalid="true"]{border-color:var(--danger)}
+.prefixed{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);overflow:hidden}
+.prefixed:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.prefixed .prefix{display:flex;align-items:center;padding:0 10px 0 12px;color:var(--muted);white-space:nowrap;background:var(--sunken);border-right:1px solid var(--line)}
+.prefixed input{border:0;border-radius:0;min-width:0}
+.prefixed input:focus-visible{outline:none}
+input[readonly]{background:var(--sunken);color:var(--ink);font-weight:600;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 160px;min-width:0}
+.radio-list{display:flex;flex-direction:column;gap:8px}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);cursor:pointer;background:var(--surface)}
+.radio input{margin-top:3px;accent-color:var(--accent)}
+.radio:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.radio b{display:block;font-weight:600}
+.radio small{color:var(--muted)}
+
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .92rem var(--font-body);padding:10px 14px;border-radius:var(--r-sm);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.block-w{width:100%}
+.btn.sm{min-height:34px;padding:6px 10px;font-size:.84rem}
+.btn.link{border:0;background:none;color:var(--accent);padding:6px 0;min-height:0}
+.btn.icon{width:44px;padding:0;font-size:1.2rem}
+
+/* Vista previa */
+.preview{background:var(--hl);border:1px dashed var(--hl-line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px}
+.preview .eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.preview p.sentence{font-family:var(--font-display);font-size:1.15rem;line-height:1.35;font-weight:600}
+.preview .gap{color:var(--muted);font-weight:500;border-bottom:1.5px dotted var(--muted)}
+
+/* Tareas */
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.task{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.task .t-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.task .t-date{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.task.bad{border-color:var(--danger)}
+.task.done .t-text{text-decoration:line-through;color:var(--muted)}
+.task.late .t-date{color:var(--warn);font-weight:600}
+.task input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none;cursor:pointer}
+.x{appearance:none;border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px 6px;border-radius:6px}
+.x:hover{color:var(--danger)}
+.add-task{display:grid;grid-template-columns:1fr 150px auto;gap:8px}
+@media (max-width:480px){.add-task{grid-template-columns:1fr 1fr}.add-task .text{grid-column:1/-1}}
+.count-chip{font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--sunken);color:var(--muted);margin-left:auto}
+.count-chip.ok{background:var(--accent-soft);color:var(--accent)}
+
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:500}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
+
+.missing{font-size:.84rem;color:var(--muted);text-align:center}
+
+/* Código de acceso */
+.success{background:var(--surface);border:1px solid var(--accent);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px}
+.codebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border-radius:var(--r-sm);padding:14px}
+.code{font:700 1.9rem/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--accent);user-select:all}
+.code-wrap{flex:1;min-width:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns>.btn{flex:1 1 180px}
+
+/* Progreso */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill .n{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:.65rem}
+.pill.demo{border-style:dashed}
+.pill.warn{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.pill.gold{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
+.bar{height:10px;border-radius:99px;background:var(--sunken);overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .35s ease}
+.bar.lg{height:16px}
+.big-pct{font:700 2.6rem/1 var(--font-display);font-variant-numeric:tabular-nums}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--sunken);border-radius:var(--r-sm);padding:10px}
+.stat b{display:block;font:700 1.1rem var(--font-display);font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;color:var(--muted)}
+.counter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.counter input{width:110px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.savebar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4}
+.banner{border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px}
+.banner.gold{background:var(--gold-soft);border:1px solid var(--gold)}
+.banner.warn{background:var(--warn-soft);border:1px solid var(--warn)}
+
+/* Comunidad */
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:44px 1fr;gap:4px 12px}
+.pos{grid-row:1/span 3;font:700 1.25rem var(--font-display);color:var(--muted);font-variant-numeric:tabular-nums}
+.rcard.top .pos{color:var(--accent)}
+.rhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.rhead b{font-weight:600;overflow-wrap:anywhere}
+.rgoal{font-size:.9rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.rfoot{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+.rfoot .pct{font-weight:700;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.meta-line{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.cta{background:var(--ink);color:var(--surface);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px}
+.cta p{font-family:var(--font-display);font-size:1.12rem;line-height:1.4;font-weight:600}
+.cta .btn{background:var(--surface);color:var(--ink);border-color:var(--surface);align-self:flex-start}
+.cta small{opacity:.75}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}
+.gcard .rgoal{flex:1}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:20px;text-align:center;color:var(--muted)}
+footer.foot{border-top:1px solid var(--line);padding-block:20px 40px;display:flex;flex-direction:column;gap:10px;font-size:.8rem;color:var(--muted)}
+.admin{display:flex;flex-direction:column;gap:8px;border:1px dashed var(--line);border-radius:var(--r-sm);padding:12px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:99px;font-weight:500;font-size:.9rem;z-index:20;max-width:calc(100% - 32px);text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.skeleton{height:84px;border-radius:var(--r);background:var(--sunken)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Plan <span>90</span> Días</h1>
+      <p>Tu meta de emprendimiento, aterrizada en 12 semanas.</p>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button role="tab" id="tab-plan" aria-controls="v-plan" aria-selected="true" data-view="plan">Mi Plan</button>
+      <button role="tab" id="tab-progreso" aria-controls="v-progreso" aria-selected="false" data-view="progreso">Mi Progreso</button>
+      <button role="tab" id="tab-comunidad" aria-controls="v-comunidad" aria-selected="false" data-view="comunidad">Comunidad</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ MI PLAN ============ -->
+  <section class="view" id="v-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <form id="planForm" novalidate>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div>
+          <h2>Declara tu meta de 90 días</h2>
+          <p class="muted">Al final tendrás tu plan, tu calendario y tu código para volver.</p>
+        </div>
+
+        <div class="block" id="b0">
+          <div class="block-h"><span class="step">0</span><div><div class="eyebrow">Identificación</div><h3>¿Cómo te verá la comunidad?</h3></div></div>
+          <div class="row">
+            <div class="field">
+              <label for="f-nick">Nickname</label>
+              <input type="text" id="f-nick" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ej. LunaCosmetica">
+              <span class="hint" id="nick-msg">De 3 a 15 letras o números, sin espacios. Es lo único público.</span>
+            </div>
+            <div class="field">
+              <label for="f-email">Correo electrónico</label>
+              <input type="email" id="f-email" autocomplete="email" placeholder="tu@correo.com">
+              <span class="hint" id="email-msg">Privado. Solo para recordatorios o recuperar tu código.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="block" id="b1">
+          <div class="block-h"><span class="step">1</span><div><div class="eyebrow">Específico</div><h3>¿En qué etapa está tu proyecto?</h3></div></div>
+          <div class="radio-list" id="stageList"></div>
+          <div class="field">
+            <label for="f-action">¿Qué acción vas a lograr?</label>
+            <select id="f-action" disabled><option value="">Primero elige tu etapa</option></select>
+          </div>
+          <div class="field">
+            <label for="f-context">Contexto del proyecto</label>
+            <div class="prefixed"><span class="prefix" aria-hidden="true">para mi marca de</span><input type="text" id="f-context" maxlength="44" placeholder="cosméticos naturales" aria-describedby="ctx-hint"></div>
+            <span class="hint" id="ctx-hint">Completa la frase con tu marca o rubro. <span id="ctx-count" class="tnum">0</span>/44 caracteres</span>
+          </div>
+        </div>
+
+        <div class="block" id="b2">
+          <div class="block-h"><span class="step">2</span><div><div class="eyebrow">Medible</div><h3>¿Cuánto, exactamente?</h3></div></div>
+          <div class="row">
+            <div class="field" style="flex:0 1 140px">
+              <label for="f-target">Cantidad</label>
+              <input type="number" id="f-target" min="1" step="1" inputmode="numeric" placeholder="Ej. 10">
+            </div>
+            <div class="field">
+              <label for="f-unit">Unidad de medida</label>
+              <input type="text" id="f-unit" readonly tabindex="-1" placeholder="Se completa según tu acción">
+            </div>
+          </div>
+          <span class="err" id="target-msg" hidden>Escribe un número entero mayor que 0.</span>
+        </div>
+
+        <div class="block" id="b3">
+          <div class="block-h"><span class="step">3</span><div><div class="eyebrow">Tiempo definido</div><h3>¿Para cuándo?</h3></div></div>
+          <div class="field">
+            <label for="f-deadline">Fecha límite</label>
+            <input type="date" id="f-deadline">
+            <span class="hint" id="deadline-msg"></span>
+          </div>
+        </div>
+
+        <div class="preview" aria-live="polite">
+          <span class="eyebrow">Tu meta SMART</span>
+          <p class="sentence" id="preview"></p>
+        </div>
+
+        <div class="block" id="b4">
+          <div class="block-h"><span class="step">4</span><div><div class="eyebrow">Plan de acción</div><h3>¿Qué harás y cuándo?</h3></div><span class="count-chip" id="taskCount">0 de 3 mín.</span></div>
+          <p class="hint">Agrega al menos 3 tareas concretas con fecha entre hoy y tu fecha límite.</p>
+          <ul class="tasks" id="planTasks"></ul>
+          <div class="add-task">
+            <input type="text" class="text" id="nt-text" maxlength="80" placeholder="Ej. Agendar 5 entrevistas" aria-label="Descripción de la tarea">
+            <input type="date" id="nt-date" aria-label="Fecha programada">
+            <button type="button" class="btn" id="nt-add">Agregar</button>
+          </div>
+          <span class="err" id="nt-msg" hidden></span>
+        </div>
+
+        <label class="check"><input type="checkbox" id="f-commit"> Haré mi mejor esfuerzo para cumplir mis tareas en el plazo seleccionado</label>
+
+        <button type="submit" class="btn primary block-w" id="createBtn" disabled>Crear mi Plan</button>
+        <p class="missing" id="missing"></p>
+      </div>
+    </form>
+
+    <div id="planDone" hidden></div>
+  </section>
+
+  <!-- ============ MI PROGRESO ============ -->
+  <section class="view" id="v-progreso" role="tabpanel" aria-labelledby="tab-progreso" hidden>
+    <form id="loginForm" class="block" novalidate>
+      <div><h2>Entra a tu panel</h2><p class="muted">Usa tu nickname y el código que recibiste al crear tu plan.</p></div>
+      <div class="row">
+        <div class="field"><label for="l-nick">Nickname</label><input type="text" id="l-nick" maxlength="15" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="l-code">Código de acceso</label><input type="text" id="l-code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EMP-XXX" style="text-transform:uppercase"></div>
+      </div>
+      <span class="err" id="login-msg" hidden></span>
+      <button class="btn primary" type="submit" id="loginBtn">Entrar</button>
+      <p class="hint">¿Aún no tienes plan? <button type="button" class="btn link" data-go="plan">Créalo en Mi Plan</button></p>
+    </form>
+    <div id="panel" hidden></div>
+  </section>
+
+  <!-- ============ COMUNIDAD ============ -->
+  <section class="view" id="v-comunidad" role="tabpanel" aria-labelledby="tab-comunidad" hidden>
+    <div class="section-h">
+      <div><h2>Ranking de emprendedores activos</h2><p class="muted small">Ordenado por % de avance. Solo proyectos dentro de plazo.</p></div>
+      <button class="btn sm" id="refreshBtn" type="button">Actualizar</button>
+    </div>
+    <ol class="rank" id="rank"><li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li></ol>
+
+    <div class="cta">
+      <p>Si sientes que necesitas acompañamiento para cumplir tus metas únete a nuestro próximo grupo de rendición de cuentas, donde interactuarás con emprendedores que están en la misma situación que tú y se motivarán mutuamente compartiendo su progreso.</p>
+      <a class="btn" id="ctaBtn" target="_blank" rel="noopener">Quiero inscribirme en el próximo grupo</a>
+    </div>
+
+    <div class="section-h" style="margin-top:8px">
+      <div><h2>Metas Cumplidas — Últimos 20 Graduados</h2><p class="muted small">Llegaron al 100 % dentro de su plazo.</p></div>
+    </div>
+    <div class="wall" id="wall"></div>
+  </section>
+
+  <footer class="foot">
+    <span id="modeNote"></span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* =========================================================
+   CONFIGURACIÓN — edita solo esta sección
+   ========================================================= */
+const CONFIG = {
+  // Enlace del botón "Quiero inscribirme en el próximo grupo" (formulario, WhatsApp, landing...)
+  CTA_URL: "https://forms.gle/fykkZjSJpHJRUu3eA",
+  // Base de datos para el lanzamiento público (Supabase). Déjalo vacío para usar el modo de prueba.
+  SUPABASE_URL: "https://yeqzawaorosgjkrnkvzk.supabase.co/rest/v1/",       // ej. "https://abcdxyz.supabase.co"
+  SUPABASE_ANON_KEY: "sb_publishable_jp9HbzNTSJnJAFtzDA0MKQ_utBu2KV4",  // clave "anon public" de Supabase
+};
+
+/* =========================================================
+   CATÁLOGO DE ETAPAS, ACCIONES Y UNIDADES
+   ========================================================= */
+const STAGES = {
+  1:{name:"Validar y estructurar", sub:"De la idea al plan", short:"Validar"},
+  2:{name:"Construir y lanzar", sub:"Del plan a la calle", short:"Lanzar"},
+  3:{name:"Ventas y escalamiento", sub:"Del lanzamiento a clientes recurrentes", short:"Vender"},
+};
+// Cada acción define su unidad de medida (no editable) y cómo se lee en la frase SMART
+const ACTIONS = {
+  1:[
+    {k:"encuestas", label:"Realizar encuestas de validación", verb:"realizar", unit:"encuestas", noun:"encuestas de validación"},
+    {k:"contar", label:"Contar mi idea a posibles clientes", verb:"contar mi idea a", unit:"potenciales clientes", noun:"potenciales clientes"},
+    {k:"muestras", label:"Dar muestras gratis", verb:"dar", unit:"muestras gratis", noun:"muestras gratis"},
+    {k:"llamar", label:"Llamar a potenciales clientes", verb:"llamar a", unit:"potenciales clientes", noun:"potenciales clientes"},
+    {k:"entrevistas", label:"Realizar entrevistas de validación", verb:"realizar", unit:"entrevistas", noun:"entrevistas de validación"},
+    {k:"lista", label:"Captar inscritos en lista de espera", verb:"captar", unit:"inscritos", noun:"inscritos en mi lista de espera"},
+    {k:"preventas", label:"Cerrar preventas de prueba", verb:"cerrar", unit:"preventas", noun:"preventas de prueba"},
+    {k:"otras", label:"Realizar otras acciones de validación medibles", verb:"realizar", unit:"acciones medibles", noun:"acciones de validación medibles"},
+  ],
+  2:[
+    {k:"canal", label:"Publicar canal de venta mínimo (web/catálogo)", verb:"publicar", unit:"canales publicados", noun:"canal(es) de venta (web/catálogo)"},
+    {k:"oferta", label:"Empaquetar oferta comercial", verb:"dejar listos", unit:"productos listos", noun:"productos de mi oferta comercial"},
+    {k:"lanzamiento", label:"Ejecutar lanzamiento oficial", verb:"lanzar oficialmente y conseguir", unit:"clientes nuevos", noun:"clientes nuevos"},
+  ],
+  3:[
+    {k:"prospectos", label:"Contactar prospectos calificados", verb:"contactar a", unit:"prospectos contactados", noun:"prospectos calificados"},
+    {k:"propuestas", label:"Enviar cotizaciones/propuestas", verb:"enviar", unit:"cotizaciones/propuestas enviadas", noun:"cotizaciones/propuestas"},
+    {k:"clientes", label:"Cerrar clientes nuevos", verb:"cerrar", unit:"clientes nuevos", noun:"clientes nuevos"},
+    {k:"ventas", label:"Generar ventas concretas", verb:"facturar", unit:"soles facturados", noun:"soles en ventas"},
+  ],
+};
+const CONTEXT_PREFIX = "para mi marca de";
+
+
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const pad = n => String(n).padStart(2,"0");
+const toStr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.slice(0,10).split("-").map(Number); return new Date(y, m-1, d); };
+const today = () => toStr(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return toStr(d); };
+const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+const fmtLong = s => { const d = parse(s); return `${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`; };
+const fmtShort = s => { const d = parse(s); return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`; };
+const localDateOf = iso => toStr(new Date(iso));
+const num = n => Number(n).toLocaleString("es-PE");
+const uid = () => Math.random().toString(36).slice(2,10);
+const NICK_RE = /^[A-Za-z0-9]{3,15}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CODE_ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const genCode = () => { const a = new Uint32Array(3); crypto.getRandomValues(a); return "EMP-" + [...a].map(x => CODE_ALPHA[x % CODE_ALPHA.length]).join(""); };
+async function sha(text){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const normCode = c => { c = String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); if (c.startsWith("EMP")) c = c.slice(3); return "EMP-" + c; };
+
+function computeProgress(tasks, achieved, target){
+  const total = tasks.length, done = tasks.filter(t=>t.done).length;
+  const tp = total ? done/total : 0;
+  const mp = target > 0 ? Math.min(Math.max(achieved,0), target)/target : 0;
+  const complete = total > 0 && done === total && achieved >= target;
+  const raw = (tp*50 + mp*50);
+  return { pct: complete ? 100 : Math.min(99, Math.round(raw)), raw, done, total, complete };
+}
+function daysLeftLabel(deadline){
+  const d = diffDays(today(), deadline);
+  if (d < 0) return "Plazo vencido";
+  if (d === 0) return "Último día";
+  return d === 1 ? "Queda 1 día" : `Quedan ${d} días`;
+}
+let toastTimer;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=> t.hidden = true, 2600); }
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} },
+};
+
+/* =========================================================
+   CAPA DE DATOS — 3 motores con la misma interfaz
+   - Supabase (lanzamiento público), base compartida del Artifact, o local (este navegador)
+   ========================================================= */
+function publicPlan(p){ // lo que se muestra en Comunidad (sin correo, sin tareas, sin código)
+  return { nick:p.nick, stage:p.stage, smart:p.smart, deadline:p.deadline, progress:p.progress, status:p.status,
+    createdAt:p.createdAt, graduatedAt:p.graduatedAt||null, isDemo:!!p.isDemo,
+    tasksDone:(p.tasks||[]).filter(t=>t.done).length, tasksTotal:(p.tasks||[]).length };
+}
+function splitCommunity(list){
+  const t = today();
+  const active = list.filter(p => p.status !== "graduado" && p.deadline >= t && p.progress < 100)
+                     .sort((a,b)=> b.progress - a.progress || a.deadline.localeCompare(b.deadline));
+  const graduates = list.filter(p => p.status === "graduado")
+                     .sort((a,b)=> (b.graduatedAt||"").localeCompare(a.graduatedAt||"")).slice(0,20);
+  return { active, graduates };
+}
+function applyProgress(plan, achieved, tasks){
+  const p = {...plan, achieved: Math.max(0, Math.min(plan.target, Math.floor(achieved)||0)), tasks};
+  if (plan.status === "graduado") return plan; // un graduado queda fijo
+  const c = computeProgress(p.tasks, p.achieved, p.target);
+  p.progress = c.pct;
+  p.updatedAt = new Date().toISOString();
+  if (c.complete && today() <= p.deadline){ p.status = "graduado"; p.graduatedAt = p.updatedAt; }
+  return p;
+}
+
+/* Motor documental (Artifact db o localStorage) */
+function docEngine(kind, io){
+  return {
+    kind,
+    async nickAvailable(nick){ return !(await io.get(nick.toLowerCase())); },
+    async createPlan(input){
+      const id = input.nick.toLowerCase();
+      if (await io.get(id)) throw new Error("nick_taken");
+      const code = genCode();
+      const now = new Date().toISOString();
+      const plan = { ...input, email: undefined, nickLower:id, codeHash: await sha(id+":"+code), createdAt:now, updatedAt:now,
+        achieved:0, progress:0, status:"activo", graduatedAt:null, isDemo:false };
+      delete plan.email;
+      await io.set(id, plan);
+      await io.setEmail(id, { email: input.email, nick: input.nick, createdAt: now });
+      return { plan, code };
+    },
+    async login(nick, code){
+      const id = nick.toLowerCase(); const p = await io.get(id);
+      if (!p) return null;
+      return p.codeHash === await sha(id+":"+normCode(code)) ? p : null;
+    },
+    async saveProgress(nick, code, achieved, tasks){
+      const p = await this.login(nick, code); if (!p) throw new Error("auth");
+      const next = applyProgress(p, achieved, tasks);
+      await io.set(p.nickLower, next); return next;
+    },
+    async community(){ return splitCommunity((await io.list()).map(publicPlan)); },
+    async clearDemo(){ const all = await io.list(); let n = 0; for (const p of all) if (p.isDemo){ await io.del(p.nickLower); n++; } return n; },
+    async countDemo(){ return (await io.list()).filter(p=>p.isDemo).length; },
+  };
+}
+function localIO(){
+  const K = "p90_local_db";
+  const read = () => store.get(K) || {plans:{}, emails:{}};
+  const write = d => store.set(K, d);
+  return {
+    async get(id){ return read().plans[id] || null; },
+    async set(id, p){ const d = read(); d.plans[id] = p; write(d); },
+    async del(id){ const d = read(); delete d.plans[id]; write(d); },
+    async list(){ return Object.values(read().plans); },
+    async setEmail(id, e){ const d = read(); d.emails[id] = e; write(d); },
+  };
+}
+function dbIO(db){
+  return {
+    async get(id){ const s = await db.doc("plans/"+id).get(); return s.exists ? s.data() : null; },
+    async set(id, p){ await db.doc("plans/"+id).set(JSON.parse(JSON.stringify(p))); },
+    async del(id){ await db.doc("plans/"+id).delete(); },
+    async list(){ const s = await db.collection("plans").get(); return s.docs.map(d=>d.data()); },
+    async setEmail(id, e){ await db.doc("emails/"+id).set(e); },
+  };
+}
+/* Motor Supabase (funciones RPC seguras; la tabla no es legible desde el navegador) */
+function supabaseEngine(url, key){
+  // Acepta la URL base o con /rest/v1/ al final
+  const base = url.trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,"");
+  // Claves nuevas (sb_publishable_…) van solo en "apikey"; las antiguas (JWT) también en Authorization
+  const headers = { "apikey":key, "Content-Type":"application/json" };
+  if (!key.startsWith("sb_")) headers["Authorization"] = "Bearer " + key;
+  async function rpc(fn, args){
+    const r = await fetch(base + "/rest/v1/rpc/" + fn, {
+      method:"POST", headers,
+      body: JSON.stringify(args||{}) });
+    const data = await r.json().catch(()=>null);
+    if (!r.ok) throw new Error((data && (data.message||data.hint)) || "network");
+    return data;
+  }
+  return {
+    kind:"supabase",
+    async nickAvailable(nick){ return await rpc("p90_nick_available", {p_nick:nick}); },
+    async createPlan(input){
+      const r = await rpc("p90_create_plan", {p: input});
+      if (r && r.error) throw new Error(r.error);
+      return r;
+    },
+    async login(nick, code){ return await rpc("p90_login", {p_nick:nick, p_code:normCode(code)}); },
+    async saveProgress(nick, code, achieved, tasks){
+      const r = await rpc("p90_save_progress", {p_nick:nick, p_code:normCode(code), p_achieved:achieved, p_tasks:tasks});
+      if (!r) throw new Error("auth"); return r;
+    },
+    async community(){ return await rpc("p90_community", {}); },
+    clearDemo:null, countDemo:null,
+  };
+}
+
+let API = null;          // motor activo
+let USER = null;         // capacidad "user" del Artifact (si existe)
+let DOWNLOADS = null;    // capacidad "downloads" del Artifact (si existe)
+const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(()=>r(null), ms))]);
+
+async function initBackend(){
+  if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY){
+    API = supabaseEngine(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    $("#modeNote").textContent = "Datos guardados en la nube. Tu correo y tus tareas nunca se muestran a otros usuarios.";
+    return;
+  }
+  if (window.claude && typeof window.claude.use === "function"){
+    const [db, user, dl] = await Promise.all([
+      withTimeout(window.claude.use("db").catch(()=>null), 10000),
+      withTimeout(window.claude.use("user").catch(()=>null), 10000),
+      withTimeout(window.claude.use("downloads").catch(()=>null), 10000),
+    ]);
+    USER = user; DOWNLOADS = dl;
+    if (db){
+      API = docEngine("artifact", dbIO(db));
+      $("#modeNote").textContent = "Versión de prueba: los datos se comparten entre quienes abren este enlace.";
+      return;
+    }
+  }
+  API = docEngine("local", localIO());
+  $("#modeNote").textContent = "Modo local: los datos se guardan solo en este navegador. Configura Supabase para compartirlos entre usuarios.";
+}
+
+/* =========================================================
+   DESCARGAS: PDF e ICS
+   ========================================================= */
+async function saveFile(filename, blob){
+  if (DOWNLOADS){
+    try { await DOWNLOADS.save({filename, data: blob}); toast("Archivo listo: "+filename); return; }
+    catch(e){ if (e && e.code === "declined") { toast("Descarga cancelada."); return; } }
+  }
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1500);
+    toast("Descargando "+filename);
+  } catch { toast("No se pudo descargar el archivo en esta vista."); }
+}
+
+function buildPDF(plan, code){
+  if (!window.jspdf) { toast("El generador de PDF no cargó. Revisa tu conexión."); return null; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"mm", format:"a4" });
+  // Paleta sobria (misma de la app), legible también impresa en blanco y negro
+  const C = { ink:[23,32,27], muted:[92,104,97], line:[205,214,208], green:[30,107,71], greenSoft:[226,239,231], gold:[255,245,217], goldLine:[232,213,151], zebra:[246,248,245] };
+  const W = 210, H = 297, M = 16, CW = W - M*2;
+  const fill = c => doc.setFillColor(...c), stroke = c => doc.setDrawColor(...c), color = c => doc.setTextColor(...c);
+  const font = (style, size) => { doc.setFont("helvetica", style); doc.setFontSize(size); };
+  const LH = size => size * 0.42; // alto de línea en mm para un tamaño en pt
+
+  // Banda superior
+  fill(C.green); doc.rect(0, 0, W, 26, "F");
+  color([255,255,255]); font("bold", 19); doc.text("Plan 90 Días", M, 14);
+  font("normal", 10); doc.text("Mi compromiso de emprendimiento", M, 20.5);
+  font("normal", 8.5); doc.text("Generado el " + fmtLong(today()), W-M, 14, {align:"right"});
+  let y = 36;
+
+  // Datos clave en 3 columnas (el texto se ajusta a su columna)
+  const colW = (CW - 8) / 3;
+  const kvRow = items => {
+    let h = 0;
+    items.forEach(([k, v], i) => {
+      const x = M + i*(colW + 4);
+      color(C.muted); font("bold", 7.5); doc.text(k.toUpperCase(), x, y, {charSpace:0.3});
+      color(C.ink); font("bold", 11.5); const lines = doc.splitTextToSize(String(v), colW);
+      doc.text(lines, x, y + 5.5); h = Math.max(h, 5.5 + lines.length * LH(11.5) + 1);
+    });
+    y += h + 4;
+  };
+  kvRow([["Nickname", plan.nick], ["Código de acceso", code || "(guárdalo aparte)"], ["Fecha límite", fmtLong(plan.deadline)]]);
+  kvRow([["Etapa", `${plan.stage}. ${STAGES[plan.stage].name}`], ["Inicio", fmtLong(localDateOf(plan.createdAt))]]);
+
+  // Meta SMART destacada
+  y += 2;
+  font("bold", 13); const goal = doc.splitTextToSize(plan.smart, CW - 14);
+  const boxH = goal.length * LH(13) * 1.15 + 15;
+  fill(C.gold); stroke(C.goldLine); doc.setLineWidth(0.4); doc.roundedRect(M, y, CW, boxH, 2.5, 2.5, "FD");
+  color(C.muted); font("bold", 7.5); doc.text("MI META SMART", M + 7, y + 7, {charSpace:0.3});
+  color(C.ink); font("bold", 13); doc.text(goal, M + 7, y + 13.5, {lineHeightFactor:1.15});
+  y += boxH + 6;
+  color(C.green); font("bold", 11); doc.text(`Indicador: ${num(plan.target)} ${plan.unitLabel}`, M, y);
+  y += 10;
+
+  // Tabla de tareas: cada celda envuelve su texto y la fila crece para que todo quepa
+  color(C.ink); font("bold", 12); doc.text("Plan de acción", M, y); y += 4;
+  const cols = [ {w:14, t:"Hecho"}, {w:9, t:"#"}, {w:CW - 14 - 9 - 46, t:"Tarea"}, {w:46, t:"Fecha programada"} ];
+  const xs = cols.reduce((a, c, i) => (a.push(i ? a[i-1] + cols[i-1].w : M), a), []);
+  const PAD = 2.5, FS = 9.5;
+  const header = () => {
+    fill(C.green); doc.rect(M, y, CW, 8, "F");
+    color([255,255,255]); font("bold", 8.5);
+    cols.forEach((c, i) => doc.text(c.t, xs[i] + PAD, y + 5.4));
+    y += 8;
+  };
+  header();
+  const tasks = [...plan.tasks].sort((a,b)=>a.date.localeCompare(b.date));
+  tasks.forEach((t, i) => {
+    font("normal", FS);
+    const tl = doc.splitTextToSize(t.text, cols[2].w - PAD*2);
+    const dl = doc.splitTextToSize(fmtLong(t.date), cols[3].w - PAD*2);
+    const h = Math.max(9, Math.max(tl.length, dl.length) * LH(FS) * 1.2 + 5);
+    if (y + h > H - 40){ doc.addPage(); y = 18; header(); }
+    if (i % 2) { fill(C.zebra); doc.rect(M, y, CW, h, "F"); }
+    stroke(C.line); doc.setLineWidth(0.2); doc.line(M, y + h, M + CW, y + h);
+    // casilla
+    stroke(C.green); doc.setLineWidth(0.45); doc.roundedRect(xs[0] + 4.5, y + 2.6, 4.5, 4.5, 0.8, 0.8);
+    if (t.done){ doc.setLineWidth(0.7); doc.line(xs[0]+5.4, y+5, xs[0]+6.6, y+6.3); doc.line(xs[0]+6.6, y+6.3, xs[0]+8.3, y+3.4); }
+    color(C.muted); font("normal", FS); doc.text(String(i+1), xs[1] + PAD, y + 5.8);
+    color(C.ink); doc.text(tl, xs[2] + PAD, y + 5.8, {lineHeightFactor:1.2});
+    color(C.muted); doc.text(dl, xs[3] + PAD, y + 5.8, {lineHeightFactor:1.2});
+    y += h;
+  });
+
+  // Cierre: fecha límite, compromiso y firma
+  if (y + 52 > H - 22){ doc.addPage(); y = 18; }
+  y += 8;
+  fill(C.greenSoft); doc.roundedRect(M, y, CW, 11, 2, 2, "F");
+  color(C.green); font("bold", 10.5); doc.text(`Fecha límite de la meta: ${fmtLong(plan.deadline)}`, M + 5, y + 7.2);
+  y += 19;
+  color(C.ink); font("bold", 9.5); doc.text("Compromiso:", M, y);
+  const cw = doc.getTextWidth("Compromiso:") + 2;
+  font("normal", 9.5); doc.text(doc.splitTextToSize("Haré mi mejor esfuerzo para cumplir mi meta en el plazo seleccionado.", CW - cw), M + cw, y);
+  y += 16;
+  color(C.green); font("bolditalic", 15); doc.text(plan.nick, M, y);
+  stroke(C.ink); doc.setLineWidth(0.3); doc.line(M, y + 2.5, M + 75, y + 2.5);
+  color(C.muted); font("normal", 8.5); doc.text("Firma", M, y + 7);
+
+  // Pie de página en todas las hojas
+  const pages = doc.getNumberOfPages();
+  for (let p = 1; p <= pages; p++){
+    doc.setPage(p);
+    stroke(C.line); doc.setLineWidth(0.3); doc.line(M, H - 19, W - M, H - 19);
+    color(C.muted); font("normal", 7.8);
+    doc.text("Actualiza tu avance en Mi Progreso con tu nickname y tu código de acceso.", M, H - 14.5);
+    const note = "Si deseas unirte a nuestro próximo grupo de rendición de cuentas para tener acompañamiento en tu meta, completa el siguiente formulario: ";
+    const nl = doc.splitTextToSize(note, CW);
+    doc.text(nl, M, H - 10.5);
+    const lastW = doc.getTextWidth(nl[nl.length-1]);
+    const ly = H - 10.5 + (nl.length - 1) * LH(7.8) * 1.15;
+    color(C.green); font("bold", 7.8);
+    if (M + lastW + doc.getTextWidth(CONFIG.CTA_URL) <= W - M) doc.textWithLink(CONFIG.CTA_URL, M + lastW, ly, {url: CONFIG.CTA_URL});
+    else doc.textWithLink(CONFIG.CTA_URL, M, ly + LH(7.8) * 1.15, {url: CONFIG.CTA_URL});
+    if (pages > 1){ color(C.muted); font("normal", 7.8); doc.text(`${p}/${pages}`, W - M, H - 14.5, {align:"right"}); }
+  }
+  return doc.output("blob");
+}
+async function downloadPDF(plan, code){ const b = buildPDF(plan, code); if (b) await saveFile(`plan-90-dias-${plan.nick}.pdf`, b); }
+
+function icsEscape(s){ return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function icsFold(line){
+  const enc = new TextEncoder(); const out = []; let cur = "";
+  for (const ch of line){ if (enc.encode(cur+ch).length > (out.length ? 74 : 75)){ out.push(cur); cur = ch; } else cur += ch; }
+  out.push(cur); return out.join("\r\n ");
+}
+function buildICS(plan){
+  const stamp = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const d = s => s.replace(/-/g,"");
+  const ev = (id, date, summary, desc) => [
+    "BEGIN:VEVENT", `UID:${id}@plan90dias`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${d(date)}`, `DTEND;VALUE=DATE:${d(addDays(date,1))}`,
+    `SUMMARY:${icsEscape(summary)}`, `DESCRIPTION:${icsEscape(desc)}`, "TRANSP:TRANSPARENT",
+    "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${icsEscape(summary)}`,"TRIGGER:-PT15H","END:VALARM",
+    "END:VEVENT"];
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Plan 90 Dias//Planificador//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Plan 90 Días"];
+  plan.tasks.forEach((t,i) => lines.push(...ev(`${plan.nickLower||plan.nick.toLowerCase()}-${t.id||i}`, t.date, `Tarea: ${t.text}`, `Meta: ${plan.smart}`)));
+  lines.push(...ev(`${plan.nick.toLowerCase()}-meta`, plan.deadline, "Fecha límite de mi meta de 90 días", plan.smart));
+  lines.push("END:VCALENDAR");
+  return new Blob([lines.map(icsFold).join("\r\n") + "\r\n"], {type:"text/calendar;charset=utf-8"});
+}
+async function downloadICS(plan){ await saveFile(`plan-90-dias-${plan.nick}.ics`, buildICS(plan)); }
+
+async function copyCode(code, btn){
+  try { await navigator.clipboard.writeText(code); toast("Código copiado"); if (btn){ btn.textContent = "Copiado"; setTimeout(()=>btn.textContent="Copiar código", 1800); } }
+  catch { const el = document.querySelector(".code"); if (el){ const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } toast("Selecciónalo y cópialo manualmente"); }
+}
+
+/* =========================================================
+   NAVEGACIÓN
+   ========================================================= */
+const VIEWS = ["plan","progreso","comunidad"];
+function go(view){
+  if (!VIEWS.includes(view)) view = "plan";
+  VIEWS.forEach(v => { $("#v-"+v).hidden = v !== view; $("#tab-"+v).setAttribute("aria-selected", String(v === view)); });
+  // En vistas embebidas (como la vista previa de Claude) el historial puede estar bloqueado: se ignora sin romper la app
+  if (location.hash !== "#"+view) { try { history.replaceState(null, "", "#"+view); } catch {} }
+  if (view === "comunidad") loadCommunity();
+  if (view === "progreso") openProgress();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
+window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+/* =========================================================
+   PESTAÑA 1 — MI PLAN
+   ========================================================= */
+const F = { nick:"", email:"", stage:null, action:"", context:"", target:"", unit:"", deadline:"", tasks:[], commit:false, nickOk:null };
+const minDeadline = () => addDays(today(), 14);
+const maxDeadline = () => addDays(today(), 90);
+
+function renderStages(){
+  $("#stageList").innerHTML = Object.entries(STAGES).map(([n,s]) =>
+    `<label class="radio"><input type="radio" name="stage" value="${n}"><span><b>${n}. ${esc(s.name)}</b><small>${esc(s.sub)}</small></span></label>`).join("");
+  document.querySelectorAll('input[name=stage]').forEach(r => r.addEventListener("change", () => { F.stage = Number(r.value); onStage(); }));
+}
+function onStage(){
+  const acts = ACTIONS[F.stage];
+  const sel = $("#f-action"); sel.disabled = false;
+  sel.innerHTML = `<option value="">Elige una acción</option>` + acts.map(a=>`<option value="${a.k}">${esc(a.label)}</option>`).join("");
+  F.action = ""; F.unit = ""; $("#f-unit").value = "";
+  update();
+}
+const currentAction = () => F.stage && F.action ? ACTIONS[F.stage].find(a=>a.k===F.action) : null;
+
+function smartParts(){
+  const a = currentAction();
+  const verb = a ? a.verb : "";
+  const noun = a ? a.noun : "";
+  const qty = /^\d+$/.test(String(F.target)) && Number(F.target) > 0 ? num(Number(F.target)) : "";
+  return { verb, qty, noun, context: F.context.trim() ? CONTEXT_PREFIX + " " + F.context.trim() : "", date: deadlineValid() ? fmtLong(F.deadline) : "" };
+}
+function smartSentence(){ const p = smartParts(); return `Voy a ${p.verb} ${p.qty} ${p.noun}${p.context ? " "+p.context : ""} antes del ${p.date}`.replace(/\s+/g," "); }
+function renderPreview(){
+  const p = smartParts();
+  const gap = (v, ph) => v ? esc(v) : `<span class="gap">${ph}</span>`;
+  $("#preview").innerHTML = `Voy a ${gap(p.verb,"[acción]")} ${gap(p.qty,"[cantidad]")} ${gap(p.noun,"[unidad]")} ${p.context ? esc(p.context) : CONTEXT_PREFIX + ' <span class="gap">[tu marca]</span>'} antes del ${gap(p.date,"[fecha límite]")}`;
+}
+const deadlineValid = () => !!F.deadline && F.deadline >= minDeadline() && F.deadline <= maxDeadline();
+const taskValid = t => !!F.deadline && t.date >= today() && t.date <= F.deadline;
+
+function renderPlanTasks(){
+  const ul = $("#planTasks");
+  const sorted = [...F.tasks].sort((a,b)=>a.date.localeCompare(b.date));
+  ul.innerHTML = sorted.length ? sorted.map(t => `<li class="task ${taskValid(t)?"":"bad"}"><span class="t-text">${esc(t.text)}</span><span class="t-date tnum">${fmtShort(t.date)}</span><button type="button" class="x" data-del="${t.id}" aria-label="Quitar tarea">×</button></li>`).join("")
+    : `<li class="empty small">Aún no hay tareas. Piensa en los pasos que te acercan a tu número.</li>`;
+  ul.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { F.tasks = F.tasks.filter(t=>t.id!==b.dataset.del); update(); }));
+  const n = F.tasks.length, chip = $("#taskCount");
+  chip.textContent = n >= 3 ? `${n} tareas` : `${n} de 3 mín.`; chip.classList.toggle("ok", n >= 3);
+}
+function addPlanTask(){
+  const text = $("#nt-text").value.trim(), date = $("#nt-date").value, msg = $("#nt-msg");
+  const fail = m => { msg.textContent = m; msg.hidden = false; };
+  if (!deadlineValid()) return fail("Primero elige tu fecha límite en el bloque 3.");
+  if (!text) return fail("Escribe una descripción corta.");
+  if (!date) return fail("Elige la fecha programada.");
+  if (date < today() || date > F.deadline) return fail(`La fecha debe estar entre hoy y el ${fmtLong(F.deadline)}.`);
+  msg.hidden = true;
+  F.tasks.push({ id: uid(), text, date, done:false });
+  $("#nt-text").value = ""; $("#nt-text").focus();
+  update();
+}
+
+function missingList(){
+  const m = [];
+  if (!NICK_RE.test(F.nick)) m.push("nickname válido"); else if (F.nickOk === false) m.push("otro nickname");
+  if (!EMAIL_RE.test(F.email)) m.push("correo");
+  if (!F.stage) m.push("etapa");
+  if (!F.action) m.push("acción");
+  if (!F.context.trim()) m.push("tu marca");
+  if (!/^\d+$/.test(String(F.target)) || Number(F.target) < 1) m.push("cantidad");
+  if (!F.unit) m.push("unidad");
+  if (!deadlineValid()) m.push("fecha límite");
+  const valid = F.tasks.filter(taskValid).length;
+  if (valid < 3) m.push(`${3-valid} tarea${3-valid>1?"s":""} más`);
+  if (F.tasks.some(t=>!taskValid(t))) m.push("corregir fechas de tareas en rojo");
+  if (!F.commit) m.push("confirmar tu compromiso");
+  return m;
+}
+function update(){
+  renderPreview(); renderPlanTasks();
+  const a = currentAction();
+  $("#b0").classList.toggle("ok", NICK_RE.test(F.nick) && F.nickOk !== false && EMAIL_RE.test(F.email));
+  $("#b1").classList.toggle("ok", !!F.stage && !!F.action && !!F.context.trim());
+  $("#b2").classList.toggle("ok", Number(F.target)>0 && !!F.unit);
+  $("#b3").classList.toggle("ok", deadlineValid());
+  $("#b4").classList.toggle("ok", F.tasks.filter(taskValid).length>=3 && F.tasks.every(taskValid));
+  const nd = $("#nt-date"); nd.min = today(); nd.max = F.deadline || maxDeadline(); nd.disabled = !deadlineValid();
+  const m = missingList();
+  $("#createBtn").disabled = m.length > 0;
+  $("#missing").textContent = m.length ? "Falta: " + m.join(", ") + "." : "Todo listo. Revisa tu frase y crea tu plan.";
+}
+
+let nickTimer;
+function bindPlanForm(){
+  renderStages();
+  const dl = $("#f-deadline"); dl.min = minDeadline(); dl.max = maxDeadline();
+  $("#deadline-msg").textContent = `Entre el ${fmtLong(minDeadline())} (14 días) y el ${fmtLong(maxDeadline())} (90 días).`;
+  $("#f-nick").addEventListener("input", e => {
+    F.nick = e.target.value.trim(); F.nickOk = null; const msg = $("#nick-msg");
+    clearTimeout(nickTimer);
+    if (!F.nick){ msg.className = "hint"; msg.textContent = "De 3 a 15 letras o números, sin espacios. Es lo único público."; e.target.removeAttribute("aria-invalid"); update(); return; }
+    if (!NICK_RE.test(F.nick)){ msg.className = "err"; msg.textContent = "Usa de 3 a 15 letras o números, sin espacios ni tildes."; e.target.setAttribute("aria-invalid","true"); update(); return; }
+    e.target.removeAttribute("aria-invalid"); msg.className = "hint"; msg.textContent = "Revisando disponibilidad…";
+    const n = F.nick;
+    nickTimer = setTimeout(async () => {
+      try { const ok = await API.nickAvailable(n); if (n !== F.nick) return; F.nickOk = ok;
+        msg.className = ok ? "good" : "err"; msg.textContent = ok ? "Disponible." : "Ese nickname ya está en uso. Prueba otro.";
+        if (!ok) e.target.setAttribute("aria-invalid","true");
+      } catch { msg.className = "hint"; msg.textContent = "No pudimos revisar ahora; lo confirmaremos al guardar."; }
+      update();
+    }, 400);
+    update();
+  });
+  $("#f-email").addEventListener("input", e => { F.email = e.target.value.trim(); update(); });
+  $("#f-email").addEventListener("blur", e => { const bad = F.email && !EMAIL_RE.test(F.email); $("#email-msg").className = bad ? "err" : "hint"; $("#email-msg").textContent = bad ? "Revisa el formato, ej. nombre@correo.com" : "Privado. Solo para recordatorios o recuperar tu código."; e.target.toggleAttribute("aria-invalid", !!bad); });
+  $("#f-action").addEventListener("change", e => {
+    F.action = e.target.value;
+    const a = currentAction(); F.unit = a ? a.unit : ""; $("#f-unit").value = F.unit;
+    update();
+  });
+  $("#f-context").addEventListener("input", e => { F.context = e.target.value; $("#ctx-count").textContent = e.target.value.length; update(); });
+  $("#f-target").addEventListener("input", e => {
+    F.target = e.target.value.trim(); const bad = F.target !== "" && !(/^\d+$/.test(F.target) && Number(F.target) > 0);
+    $("#target-msg").hidden = !bad; e.target.toggleAttribute("aria-invalid", bad); update(); });
+  dl.addEventListener("change", e => {
+    F.deadline = e.target.value; const msg = $("#deadline-msg");
+    if (F.deadline && !deadlineValid()){ msg.className = "err"; msg.textContent = `Elige una fecha entre el ${fmtLong(minDeadline())} y el ${fmtLong(maxDeadline())}.`; e.target.setAttribute("aria-invalid","true"); }
+    else if (F.deadline){ msg.className = "good"; msg.textContent = `Tendrás ${diffDays(today(), F.deadline)} días. Buen horizonte.`; e.target.removeAttribute("aria-invalid"); }
+    update(); });
+  $("#nt-add").addEventListener("click", addPlanTask);
+  $("#nt-text").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); addPlanTask(); } });
+  $("#f-commit").addEventListener("change", e => { F.commit = e.target.checked; update(); });
+  $("#planForm").addEventListener("submit", onCreate);
+  update();
+}
+
+async function onCreate(e){
+  e.preventDefault();
+  if (missingList().length) return;
+  const btn = $("#createBtn"); btn.disabled = true; btn.textContent = "Creando tu plan…";
+  const a = currentAction();
+  const input = {
+    nick: F.nick, email: F.email, stage: F.stage,
+    actionLabel: a.label,
+    unitLabel: a.unit, smart: smartSentence(), target: Number(F.target), deadline: F.deadline,
+    tasks: F.tasks.map(t => ({ id:t.id, text:t.text, date:t.date, done:false })), commitment: true,
+  };
+  try {
+    const { plan, code } = await API.createPlan(input);
+    store.set("p90_session", { nick: plan.nick, code });
+    SESSION = { nick: plan.nick, code }; CUR = null;
+    showPlanDone(plan, code);
+  } catch(err){
+    const m = String(err && err.message || "");
+    if (m.includes("nick_taken")){ F.nickOk = false; $("#nick-msg").className = "err"; $("#nick-msg").textContent = "Ese nickname ya está en uso. Prueba otro."; $("#f-nick").focus(); toast("Ese nickname ya existe"); }
+    else toast("No pudimos guardar tu plan. Revisa tu conexión e inténtalo de nuevo.");
+    btn.textContent = "Crear mi Plan"; update();
+  }
+}
+
+function showPlanDone(plan, code){
+  $("#planForm").hidden = true;
+  const box = $("#planDone"); box.hidden = false;
+  box.innerHTML = `
+    <div class="success">
+      <div><h2>Tu plan está listo, ${esc(plan.nick)}</h2><p class="muted">Este es tu código para volver a entrar durante los próximos 90 días. Guárdalo junto con tu nickname.</p></div>
+      <div class="codebox"><div class="code-wrap"><div class="hint">Código de acceso</div><div class="code" id="theCode">${esc(code)}</div></div><button class="btn" type="button" id="copyBtn">Copiar código</button></div>
+      <div class="preview"><span class="eyebrow">Tu meta SMART</span><p class="sentence">${esc(plan.smart)}</p></div>
+      <div class="btns">
+        <button class="btn" type="button" id="dPdf">Descargar Plan en PDF</button>
+        <button class="btn" type="button" id="dIcs">Descargar Calendario (.ics)</button>
+      </div>
+      <button class="btn primary" type="button" data-go="progreso">Ir a Mi Progreso</button>
+      <button class="btn link" type="button" id="newPlan">Crear otro plan</button>
+    </div>`;
+  $("#copyBtn").addEventListener("click", e => copyCode(code, e.currentTarget));
+  $("#dPdf").addEventListener("click", () => downloadPDF(plan, code));
+  $("#dIcs").addEventListener("click", () => downloadICS(plan));
+  $("#newPlan").addEventListener("click", resetPlanForm);
+  window.scrollTo({top:0});
+}
+function resetPlanForm(){
+  Object.assign(F, { nick:"", email:"", stage:null, action:"", context:"", target:"", unit:"", deadline:"", tasks:[], commit:false, nickOk:null });
+  $("#planForm").reset(); $("#planForm").hidden = false; $("#planDone").hidden = true;
+  $("#f-action").disabled = true; $("#f-action").innerHTML = `<option value="">Primero elige tu etapa</option>`; $("#f-unit").value = "";
+  $("#ctx-count").textContent = "0"; $("#createBtn").textContent = "Crear mi Plan";
+  $("#nick-msg").className = "hint"; $("#nick-msg").textContent = "De 3 a 15 letras o números, sin espacios. Es lo único público.";
+  update();
+}
+
+/* =========================================================
+   PESTAÑA 2 — MI PROGRESO
+   ========================================================= */
+let SESSION = store.get("p90_session");
+let CUR = null; // { plan, achieved, tasks, dirty }
+
+async function openProgress(){
+  if (CUR) return renderPanel();
+  if (SESSION && API){
+    $("#loginForm").hidden = true; $("#panel").hidden = false; $("#panel").innerHTML = `<div class="skeleton"></div>`;
+    try {
+      const p = await API.login(SESSION.nick, SESSION.code);
+      if (p){ setCurrent(p); return renderPanel(); }
+      logout(true);
+    } catch { $("#panel").innerHTML = `<div class="empty">No pudimos cargar tu plan. <button class="btn link" id="retry">Reintentar</button></div>`; $("#retry").onclick = openProgress; return; }
+  }
+  $("#loginForm").hidden = false; $("#panel").hidden = true;
+  if (SESSION) $("#l-nick").value = SESSION.nick || "";
+}
+function setCurrent(p){ CUR = { plan:p, achieved:p.achieved||0, tasks: JSON.parse(JSON.stringify(p.tasks||[])), dirty:false }; }
+function logout(expired){
+  SESSION = null; CUR = null; store.del("p90_session");
+  $("#panel").hidden = true; $("#loginForm").hidden = false;
+  if (expired){ const m = $("#login-msg"); m.hidden = false; m.textContent = "Tu sesión ya no es válida. Ingresa de nuevo."; }
+}
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const nick = $("#l-nick").value.trim(), code = $("#l-code").value.trim(), msg = $("#login-msg");
+  if (!nick || !code){ msg.hidden = false; msg.textContent = "Escribe tu nickname y tu código."; return; }
+  const btn = $("#loginBtn"); btn.disabled = true; btn.textContent = "Entrando…";
+  try {
+    const p = await API.login(nick, code);
+    if (!p){ msg.hidden = false; msg.textContent = "Nickname o código incorrectos. Revisa mayúsculas y guiones, ej. EMP-4K7."; }
+    else { msg.hidden = true; SESSION = { nick:p.nick, code:normCode(code) }; store.set("p90_session", SESSION); setCurrent(p); $("#loginForm").hidden = true; $("#panel").hidden = false; renderPanel(); }
+  } catch { msg.hidden = false; msg.textContent = "No pudimos conectar. Inténtalo de nuevo en unos segundos."; }
+  btn.disabled = false; btn.textContent = "Entrar";
+});
+
+function renderPanel(){
+  const { plan } = CUR; const p = $("#panel");
+  const locked = plan.status === "graduado";
+  const expired = !locked && plan.deadline < today();
+  const c = computeProgress(CUR.tasks, CUR.achieved, plan.target);
+  const pct = locked ? 100 : c.pct;
+  const daysTaken = locked ? Math.max(1, diffDays(localDateOf(plan.createdAt), localDateOf(plan.graduatedAt))) : 0;
+  const tasksSorted = CUR.tasks.map((t,i)=>({...t,_i:i})).sort((a,b)=>a.date.localeCompare(b.date));
+  p.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      ${locked ? `<div class="banner gold"><h3>¡Felicitaciones, ${esc(plan.nick)}! Cumpliste tu meta.</h3><p>Lo lograste en ${daysTaken} día${daysTaken>1?"s":""}, dentro de tu plazo. Ya estás en el Muro de Graduados.</p><button class="btn sm" type="button" data-go="comunidad" style="align-self:flex-start">Ver el Muro de Graduados</button></div>` : ""}
+      ${expired ? `<div class="banner warn"><h3>Tu plazo terminó el ${fmtLong(plan.deadline)}</h3><p>Puedes seguir registrando avances, pero tu plan ya no aparece en el ranking. Si quieres un nuevo ciclo, crea un plan con otro nickname o únete al próximo grupo de rendición de cuentas.</p></div>` : ""}
+      <div class="block">
+        <div class="rhead"><span class="pill"><span class="n">${plan.stage}</span>${esc(STAGES[plan.stage].name)}</span>${locked ? `<span class="pill gold">Graduado</span>` : `<span class="pill ${expired?"warn":""}">${daysLeftLabel(plan.deadline)}</span>`}${plan.isDemo?`<span class="pill demo">Demo</span>`:""}</div>
+        <p style="font-family:var(--font-display);font-size:1.15rem;font-weight:600;line-height:1.35">${esc(plan.smart)}</p>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">
+          <span class="big-pct">${pct}<span style="font-size:1.4rem"> %</span></span>
+          <span class="hint">${CUR.dirty ? "Cambios sin guardar" : "Avance general"}</span>
+        </div>
+        <div class="bar lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+        <div class="stat-row">
+          <div class="stat"><b>${c.done}/${c.total}</b><span>tareas (50 %)</span></div>
+          <div class="stat"><b>${num(Math.min(CUR.achieved, plan.target))}/${num(plan.target)}</b><span>indicador (50 %)</span></div>
+          <div class="stat"><b>${locked ? daysTaken : Math.max(0, diffDays(today(), plan.deadline))}</b><span>${locked ? "días para lograrlo" : "días restantes"}</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Mi indicador</h3>
+        <div class="counter">
+          <button class="btn icon" type="button" id="cMinus" aria-label="Restar uno" ${locked?"disabled":""}>−</button>
+          <input type="number" id="cVal" min="0" max="${plan.target}" step="1" inputmode="numeric" value="${CUR.achieved}" aria-label="Cantidad lograda" ${locked?"disabled":""}>
+          <button class="btn icon" type="button" id="cPlus" aria-label="Sumar uno" ${locked?"disabled":""}>+</button>
+          <span class="tnum"><b>de ${num(plan.target)}</b> ${esc(plan.unitLabel)}</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-h"><h3>Mis tareas</h3><span class="count-chip ${c.done===c.total&&c.total?"ok":""}">${c.done} de ${c.total}</span></div>
+        <ul class="tasks">${tasksSorted.map(t => {
+          const late = !t.done && t.date < today();
+          return `<li class="task ${t.done?"done":""} ${late?"late":""}"><input type="checkbox" data-i="${t._i}" ${t.done?"checked":""} ${locked?"disabled":""} aria-label="Marcar como completada"><span class="t-text">${esc(t.text)}</span><span class="t-date tnum">${late?"Atrasada · ":""}${fmtShort(t.date)}</span>${!locked && t._new ? `<button type="button" class="x" data-rm="${t._i}" aria-label="Quitar tarea">×</button>`:""}</li>`; }).join("")}</ul>
+        ${locked || expired ? "" : `
+        <details><summary class="btn link" style="cursor:pointer">+ Añadir una tarea que surgió</summary>
+          <div class="add-task" style="margin-top:8px">
+            <input type="text" class="text" id="pt-text" maxlength="80" placeholder="Ej. Llamar a 3 proveedores" aria-label="Nueva tarea">
+            <input type="date" id="pt-date" min="${today()}" max="${plan.deadline}" aria-label="Fecha programada">
+            <button type="button" class="btn" id="pt-add">Agregar</button>
+          </div><span class="err" id="pt-msg" hidden></span>
+        </details>`}
+      </div>
+
+      ${locked ? "" : `<div class="savebar"><button class="btn primary block-w" type="button" id="saveBtn" ${CUR.dirty?"":"disabled"}>Guardar Progreso</button></div>`}
+
+      <div class="btns">
+        <button class="btn" type="button" id="pPdf">Descargar PDF</button>
+        <button class="btn" type="button" id="pIcs">Descargar .ics</button>
+      </div>
+      <p class="hint" style="text-align:center">Conectado como <b>${esc(plan.nick)}</b> · <button class="btn link" type="button" id="logoutBtn">Cerrar sesión</button></p>
+    </div>`;
+
+  const setVal = v => { v = Math.max(0, Math.min(plan.target, Math.floor(Number(v)||0))); if (v !== CUR.achieved){ CUR.achieved = v; CUR.dirty = true; } renderPanel(); };
+  if (!locked){
+    $("#cMinus").onclick = () => setVal(CUR.achieved - 1);
+    $("#cPlus").onclick = () => setVal(CUR.achieved + 1);
+    $("#cVal").onchange = e => setVal(e.target.value);
+    p.querySelectorAll("input[data-i]").forEach(cb => cb.onchange = () => { CUR.tasks[+cb.dataset.i].done = cb.checked; CUR.dirty = true; renderPanel(); });
+    p.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { CUR.tasks.splice(+b.dataset.rm,1); CUR.dirty = true; renderPanel(); });
+    $("#saveBtn").onclick = saveProgress;
+    const add = $("#pt-add");
+    if (add){
+      const doAdd = () => {
+        const text = $("#pt-text").value.trim(), date = $("#pt-date").value, m = $("#pt-msg");
+        if (!text || !date){ m.hidden = false; m.textContent = "Escribe la tarea y elige su fecha."; return; }
+        if (date < today() || date > plan.deadline){ m.hidden = false; m.textContent = `La fecha debe estar entre hoy y el ${fmtLong(plan.deadline)}.`; return; }
+        CUR.tasks.push({ id:uid(), text, date, done:false, _new:true }); CUR.dirty = true; renderPanel();
+        const d = $("#panel details"); if (d) d.open = true; $("#pt-text")?.focus();
+      };
+      add.onclick = doAdd; $("#pt-text").onkeydown = e => { if (e.key==="Enter"){ e.preventDefault(); doAdd(); } };
+    }
+  }
+  $("#pPdf").onclick = () => downloadPDF({...plan, tasks:CUR.tasks}, SESSION && SESSION.code);
+  $("#pIcs").onclick = () => downloadICS({...plan, tasks:CUR.tasks});
+  $("#logoutBtn").onclick = () => logout(false);
+}
+
+async function saveProgress(){
+  const btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Guardando…";
+  const wasGrad = CUR.plan.status === "graduado";
+  try {
+    const clean = CUR.tasks.map(({_new, _i, ...t}) => t);
+    const p = await API.saveProgress(SESSION.nick, SESSION.code, CUR.achieved, clean);
+    setCurrent(p); renderPanel();
+    if (!wasGrad && p.status === "graduado") toast("¡100 %! Ya estás en el Muro de Graduados");
+    else toast("Progreso guardado");
+    COMMUNITY_STALE = true;
+  } catch(e){
+    if (String(e && e.message).includes("auth")) { logout(true); toast("Ingresa de nuevo para guardar"); }
+    else { toast("No se pudo guardar. Inténtalo otra vez."); btn.disabled = false; btn.textContent = "Guardar Progreso"; }
+  }
+}
+window.addEventListener("beforeunload", e => { if (CUR && CUR.dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+/* =========================================================
+   PESTAÑA 3 — COMUNIDAD
+   ========================================================= */
+let COMMUNITY_STALE = true, loadingCommunity = false;
+async function loadCommunity(force){
+  if (!API || loadingCommunity || (!COMMUNITY_STALE && !force)) return;
+  loadingCommunity = true;
+  try {
+    const { active, graduates } = await API.community();
+    renderRank(active); renderWall(graduates); COMMUNITY_STALE = false;
+  } catch {
+    $("#rank").innerHTML = `<li class="empty">No pudimos cargar el ranking. Pulsa Actualizar para reintentar.</li>`;
+  }
+  loadingCommunity = false;
+}
+function renderRank(list){
+  const me = SESSION && SESSION.nick && SESSION.nick.toLowerCase();
+  $("#rank").innerHTML = list.length ? list.map((p,i) => `
+    <li class="rcard ${i<3?"top":""}">
+      <span class="pos">#${i+1}</span>
+      <div class="rhead"><b>${esc(p.nick)}</b>${me===p.nick.toLowerCase()?`<span class="pill">Tú</span>`:""}<span class="pill"><span class="n">${p.stage}</span>${esc(STAGES[p.stage].short)}</span>${p.isDemo?`<span class="pill demo" title="Dato inicial de demostración">Demo</span>`:""}</div>
+      <p class="rgoal">${esc(p.smart)}</p>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="rfoot"><div class="bar"><i style="width:${p.progress}%"></i></div><span class="pct">${Math.round(p.progress)} %</span></div>
+        <div class="meta-line"><span>${daysLeftLabel(p.deadline)}</span><span class="tnum">${p.tasksDone}/${p.tasksTotal} tareas</span></div>
+      </div>
+    </li>`).join("")
+    : `<li class="empty">Aún no hay proyectos activos. <button class="btn link" data-go="plan">Sé el primero en crear tu plan</button></li>`;
+}
+function renderWall(list){
+  $("#wall").innerHTML = list.length ? list.map(p => {
+    const days = Math.max(1, diffDays(localDateOf(p.createdAt), localDateOf(p.graduatedAt)));
+    return `<article class="gcard">
+      <div class="rhead"><b>${esc(p.nick)}</b><span class="pill"><span class="n">${p.stage}</span>${esc(STAGES[p.stage].short)}</span>${p.isDemo?`<span class="pill demo">Demo</span>`:""}</div>
+      <p class="rgoal">${esc(p.smart)}</p>
+      <span class="pill gold" style="align-self:flex-start">Logrado en ${days} día${days>1?"s":""}</span>
+    </article>`; }).join("")
+    : `<div class="empty">Todavía no hay graduados. El primero en llegar al 100 % aparecerá aquí.</div>`;
+}
+$("#refreshBtn").addEventListener("click", () => loadCommunity(true));
+
+/* Limpieza de registros de demostración antiguos (desde la consola: limpiarDemo()) */
+async function limpiarDemo(){
+  if (!API || !API.clearDemo) { console.info("En Supabase ejecuta: select p90_clear_demo();"); return 0; }
+  const n = await API.clearDemo(); COMMUNITY_STALE = true; loadCommunity(true); return n;
+}
+window.limpiarDemo = limpiarDemo;
+
+/* =========================================================
+   ARRANQUE
+   ========================================================= */
+$("#ctaBtn").href = CONFIG.CTA_URL;
+bindPlanForm();
+(async () => {
+  await initBackend();
+  const v = location.hash.slice(1);
+  go(VIEWS.includes(v) ? v : (SESSION ? "progreso" : "plan"));
+})();
+</script>
+
+</body>
+</html>
